@@ -1,0 +1,187 @@
+{
+  "source_csv": "C:\\Users\\WELCOME\\OneDrive\\Desktop\\student performance predictor\\student performance predictor\\student_performance_120_students.csv",
+  "random_state": 42,
+  "test_size": 0.2,
+  "removed_exact_duplicate_rows": 0,
+  "missing_values": {
+    "Student_ID": 0,
+    "Student_Name": 0,
+    "Study_Hours": 0,
+    "Phone_Usage": 0,
+    "Sleep_Hours": 0,
+    "Student_Marks": 0,
+    "Attendance": 0,
+    "Performance": 0
+  },
+  "outlier_report": {
+    "Study_Hours": {
+      "iqr_lower_bound": -3.1999999999999993,
+      "iqr_upper_bound": 12.0,
+      "outlier_count": 0
+    },
+    "Phone_Usage": {
+      "iqr_lower_bound": -3.500000000000001,
+      "iqr_upper_bound": 13.3,
+      "outlier_count": 0
+    },
+    "Sleep_Hours": {
+      "iqr_lower_bound": 2.199999999999998,
+      "iqr_upper_bound": 11.200000000000001,
+      "outlier_count": 0
+    },
+    "Student_Marks": {
+      "iqr_lower_bound": 24.125,
+      "iqr_upper_bound": 101.125,
+      "outlier_count": 0
+    },
+    "Attendance": {
+      "iqr_lower_bound": 27.5,
+      "iqr_upper_bound": 127.5,
+      "outlier_count": 0
+    }
+  },
+  "excluded_identifier_columns": [
+    "Student_ID",
+    "Student_Name"
+  ],
+  "preprocessing": {
+    "numeric_features": "median imputation; standard scaling for linear/SVM models",
+    "categorical_features": "most-frequent imputation; one-hot encoding with unknown values ignored",
+    "target_missing_rows": "dropped separately for each target"
+  },
+  "targets": {
+    "regression": {
+      "target": "Student_Marks",
+      "selected_model": "Random Forest Regressor",
+      "selection_metric": "lowest test MAE (R\u00b2 used as tie-breaker)",
+      "features": [
+        "Study_Hours",
+        "Phone_Usage",
+        "Sleep_Hours",
+        "Attendance"
+      ],
+      "training_rows": 96,
+      "testing_rows": 24,
+      "metrics": [
+        {
+          "model": "Random Forest Regressor",
+          "mae": 5.230513242544493,
+          "mse": 37.52687024995699,
+          "rmse": 6.125917910807897,
+          "r2": 0.7701239244081716
+        },
+        {
+          "model": "Linear Regression",
+          "mae": 5.348555618031611,
+          "mse": 37.35022972497179,
+          "rmse": 6.111483430802361,
+          "r2": 0.771205960570623
+        },
+        {
+          "model": "Decision Tree Regressor",
+          "mae": 6.326190476190475,
+          "mse": 63.434111394557796,
+          "rmse": 7.964553433467428,
+          "r2": 0.6114255068725709
+        },
+        {
+          "model": "Support Vector Regressor",
+          "mae": 7.957081958130435,
+          "mse": 79.30961856930573,
+          "rmse": 8.905594790316126,
+          "r2": 0.5141778743614329
+        }
+      ],
+      "best_model_path": "best_regressor.joblib",
+      "numeric_features": [
+        "Study_Hours",
+        "Phone_Usage",
+        "Sleep_Hours",
+        "Attendance"
+      ],
+      "categorical_features": []
+    },
+    "classification": {
+      "target": "Performance",
+      "selected_model": "Decision Tree Classifier",
+      "selection_metric": "highest test macro F1 (accuracy used as tie-breaker)",
+      "features": [
+        "Study_Hours",
+        "Phone_Usage",
+        "Sleep_Hours",
+        "Student_Marks",
+        "Attendance"
+      ],
+      "training_rows": 96,
+      "testing_rows": 24,
+      "labels": [
+        "Average",
+        "Excellent",
+        "Good",
+        "Poor"
+      ],
+      "confusion_matrix": [
+        [
+          14,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "metrics": [
+        {
+          "model": "Decision Tree Classifier",
+          "accuracy": 1.0,
+          "precision_weighted": 1.0,
+          "recall_weighted": 1.0,
+          "f1_weighted": 1.0,
+          "f1_macro": 1.0
+        },
+        {
+          "model": "Random Forest Classifier",
+          "accuracy": 1.0,
+          "precision_weighted": 1.0,
+          "recall_weighted": 1.0,
+          "f1_weighted": 1.0,
+          "f1_macro": 1.0
+        },
+        {
+          "model": "Support Vector Classifier",
+          "accuracy": 0.7083333333333334,
+          "precision_weighted": 0.7941919191919191,
+          "recall_weighted": 0.7083333333333334,
+          "f1_weighted": 0.7318181818181818,
+          "f1_macro": 0.6318181818181818
+        }
+      ],
+      "best_model_path": "best_classifier.joblib",
+      "numeric_features": [
+        "Study_Hours",
+        "Phone_Usage",
+        "Sleep_Hours",
+        "Student_Marks",
+        "Attendance"
+      ],
+      "categorical_features": [],
+      "marks_alone_determines_performance_in_dataset": true
+    }
+  }
+}

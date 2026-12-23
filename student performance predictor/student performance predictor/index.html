@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A data-driven student performance analysis dashboard."
+    />
+    <title>Student Performance Analysis System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#dashboard" aria-label="Student Performance dashboard home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 11.5 16 6l11 5.5L16 17 5 11.5Z" />
+              <path d="M9 14v7c4.2 3.2 9.8 3.2 14 0v-7M27 12v8" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Scholar</strong>
+            <small>PERFORMANCE INSIGHTS</small>
+          </span>
+        </a>
+
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="4" rx="1.5"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link" href="#records">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h11M8 12h11M8 18.5h11"/><circle cx="4.5" cy="5.5" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18.5" r=".8"/></svg>
+            <span>Student Records</span>
+          </a>
+          <a class="nav-link" href="#toppers">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+            <span>Toppers</span>
+          </a>
+          <a class="nav-link" href="#student-lookup">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2M8.5 10.8h4.6m-2.3-2.3v4.6"/></svg>
+            <span>Student Lookup</span>
+          </a>
+          <a class="nav-link" href="#predictor">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/><path d="m15.5 7 2 2 3-3"/></svg>
+            <span>Individual Prediction</span>
+          </a>
+          <a class="nav-link" href="#analysis">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/></svg>
+            <span>Performance Analysis</span>
+          </a>
+          <a class="nav-link" href="#insights">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5m-4.5 3h4"/><path d="M8.2 14.8a6 6 0 1 1 7.6 0c-.9.7-1.3 1.4-1.3 2.2h-5c0-.8-.4-1.5-1.3-2.2Z"/></svg>
+            <span>Academic Insights</span>
+          </a>
+          <a class="nav-link" href="#about">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></svg>
+            <span>About Dataset</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="dataset-mini-card">
+            <span class="mini-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5zM8 8h8M8 12h8M8 16h5"/></svg>
+            </span>
+            <div>
+              <strong>Student dataset</strong>
+              <span id="sidebarStudentCount">Loading records...</span>
+            </div>
+            <span class="live-dot" aria-label="Dataset status"></span>
+          </div>
+          <div class="sidebar-footer">STUDENT PERFORMANCE SYSTEM <span>v1.0</span></div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="breadcrumb"><span>Workspace</span><i>/</i><strong id="currentSection">Dashboard</strong></div>
+          <div class="topbar-actions">
+            <span class="today-label" id="todayLabel"></span>
+            <label class="upload-button" for="csvUpload">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
+              <span>Import CSV</span>
+            </label>
+            <input id="csvUpload" type="file" accept=".csv,text/csv" hidden />
+          </div>
+        </header>
+
+        <main id="dashboard" class="page-content">
+          <section class="hero-section page-screen page-visible" data-page="dashboard">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> ACADEMIC OVERVIEW</div>
+              <h1>Student Performance<br /><em>Analysis System</em></h1>
+              <p>A considered view of student progress, habits, and academic outcomes.</p>
+            </div>
+            <div class="hero-meta">
+              <div class="source-status"><span class="status-pulse"></span><span id="datasetStatus" role="status">Loading your dataset...</span></div>
+              <div class="source-file">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6zM14 3.5v5h5M9 13h6m-6 3.5h6"/></svg>
+                <span>student_performance_120_students.csv</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="stats-grid page-screen page-visible" id="statsGrid" data-page="dashboard" aria-label="Dataset overview statistics">
+            <article class="stat-card stat-card-primary">
+              <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19m2-13a3 3 0 0 1 0 5.8m2 3a4.5 4.5 0 0 1 2.5 4.1V19"/></svg></span><span class="stat-label">TOTAL STUDENTS</span></div>
+              <div class="stat-value" id="totalStudents">—</div>
+              <div class="stat-foot"><span class="foot-dot"></span>Records in this dataset</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/></svg></span><span class="stat-label">AVERAGE MARKS</span></div>
+              <div class="stat-value" id="averageMarks">—</div>
+              <div class="stat-foot">Out of 100 <span class="stat-trend" id="marksContext"></span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 2 5-7"/></svg></span><span class="stat-label">AVG. ATTENDANCE</span></div>
+              <div class="stat-value" id="averageAttendance">—</div>
+              <div class="stat-foot">Attendance percentage</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6 16V9m5 7V5m5 11v-4"/></svg></span><span class="stat-label">AVG. STUDY HOURS</span></div>
+              <div class="stat-value" id="averageStudy">—</div>
+              <div class="stat-foot">Hours per day</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 6h4m-3 12h2"/></svg></span><span class="stat-label">AVG. PHONE USAGE</span></div>
+              <div class="stat-value" id="averagePhone">—</div>
+              <div class="stat-foot">Hours per day</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10 10.5Z"/></svg></span><span class="stat-label">AVG. SLEEP HOURS</span></div>
+              <div class="stat-value" id="averageSleep">—</div>
+              <div class="stat-foot">Hours per day</div>
+            </article>
+          </section>
+
+          <section class="content-section page-screen" id="toppers" data-page="toppers">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">RECOGNISING ACHIEVEMENT</div>
+                <h2>Top performers</h2>
+                <p>Highest marks first, with each student's recorded performance category.</p>
+              </div>
+              <div class="record-count-pill"><span class="tiny-status"></span><span id="topperCount">Loading toppers</span></div>
+            </div>
+            <article class="panel-card topper-panel">
+              <div class="table-toolbar topper-toolbar">
+                <div class="topper-intro">
+                  <span class="topper-star" aria-hidden="true">✦</span>
+                  <span><strong>Top 10 students</strong><small>Excellent marks (85+) are highlighted as toppers.</small></span>
+                </div>
+                <label class="select-wrap">
+                  <span class="sr-only">Filter top performers by performance</span>
+                  <select id="topperFilter"><option value="">All categories</option></select>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                </label>
+              </div>
+              <div class="table-scroll topper-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>RANK</th>
+                      <th>STUDENT</th>
+                      <th>STUDENT ID</th>
+                      <th class="numeric-cell">MARKS</th>
+                      <th>PERFORMANCE</th>
+                      <th class="numeric-cell">ATTENDANCE</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="toppersList">
+                    <tr><td class="table-message" colspan="7">Loading student results...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <section class="content-section page-screen" id="student-lookup" data-page="student-lookup">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">STAFF QUICK ACCESS</div>
+                <h2>Individual student details</h2>
+                <p>Search by student ID or name to view their complete record.</p>
+              </div>
+            </div>
+            <article class="panel-card lookup-panel">
+              <label class="lookup-search search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+                <input id="studentLookupInput" type="search" list="studentOptions" placeholder="Search by Student ID or Student Name..." autocomplete="off" />
+              </label>
+              <datalist id="studentOptions"></datalist>
+              <p class="search-hint" id="studentLookupHint">Type an ID or name and select a matching student.</p>
+              <div class="student-profile" id="studentProfile" hidden>
+                <div class="profile-heading">
+                  <div class="profile-avatar" id="profileInitials">—</div>
+                  <div class="profile-identity">
+                    <span class="eyebrow">STUDENT PROFILE</span>
+                    <h3 id="profileName">—</h3>
+                    <span id="profileId">—</span>
+                  </div>
+                  <span id="profilePerformance" class="performance-badge average">—</span>
+                </div>
+                <div class="profile-metrics" id="profileMetrics"></div>
+                <button class="button-primary" id="profilePredictButton" type="button">
+                  Use details for individual prediction
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <section class="content-section page-screen" id="predictor" data-page="predictor">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">MODEL-ASSISTED ESTIMATE</div>
+                <h2>Individual performance prediction</h2>
+                <p>Use a saved machine-learning model to estimate marks and the matching category.</p>
+              </div>
+            </div>
+            <div class="prediction-layout">
+              <article class="panel-card prediction-form-card">
+                <div class="panel-heading">
+                  <div><h3>Student inputs</h3><p>Search an existing student to prefill, or enter a new student's details.</p></div>
+                  <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/></svg></span>
+                </div>
+                <label class="lookup-search search-box prediction-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+                  <input id="predictionStudentSearch" type="search" list="studentOptions" placeholder="Find a student to prefill these values..." autocomplete="off" />
+                </label>
+                <form id="predictionForm">
+                  <div class="prediction-fields">
+                    <label class="field-control">
+                      <span>Study hours per day</span>
+                      <div class="number-input-wrap"><input name="Study_Hours" type="number" min="0" max="24" step="0.1" required /><span>hrs</span></div>
+                    </label>
+                    <label class="field-control">
+                      <span>Phone usage per day</span>
+                      <div class="number-input-wrap"><input name="Phone_Usage" type="number" min="0" max="24" step="0.1" required /><span>hrs</span></div>
+                    </label>
+                    <label class="field-control">
+                      <span>Sleep hours per day</span>
+                      <div class="number-input-wrap"><input name="Sleep_Hours" type="number" min="0" max="24" step="0.1" required /><span>hrs</span></div>
+                    </label>
+                    <label class="field-control">
+                      <span>Attendance</span>
+                      <div class="number-input-wrap"><input name="Attendance" type="number" min="0" max="100" step="1" required /><span>%</span></div>
+                    </label>
+                  </div>
+                  <button class="button-primary predict-button" id="predictButton" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/><path d="m15.5 7 2 2 3-3"/></svg>
+                    Predict performance
+                  </button>
+                </form>
+                <div class="model-note">
+                  <strong>About this estimate</strong>
+                  <span id="modelDescription">Loading the saved marks model...</span>
+                </div>
+              </article>
+              <article class="panel-card prediction-result-card" id="predictionResult" aria-live="polite">
+                <div class="result-placeholder" id="predictionPlaceholder">
+                  <span class="result-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4"/></svg></span>
+                  <h3>Prediction results</h3>
+                  <p>Enter student details and select <strong>Predict performance</strong> to see a model-based estimate.</p>
+                </div>
+                <div class="result-content" id="predictionOutput" hidden>
+                  <span class="eyebrow">MODEL ESTIMATE</span>
+                  <h3 id="predictionStudentName">Student prediction</h3>
+                  <div class="predicted-marks"><span id="predictedMarks">—</span><small>/ 100 estimated marks</small></div>
+                  <div class="predicted-category"><span>Estimated category</span><span id="predictedCategory" class="performance-badge average">—</span></div>
+                  <div class="prediction-comparison" id="actualMarksComparison" hidden></div>
+                  <div class="prediction-disclaimer" id="predictionDisclaimer">This is an estimate based on the saved model, not a guaranteed result.</div>
+                </div>
+                <div class="prediction-error" id="predictionError" role="alert" hidden></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="content-section records-section page-screen" id="records" data-page="records">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">THE ROSTER</div>
+                <h2>Student records</h2>
+                <p>Explore every record included in your uploaded dataset.</p>
+              </div>
+              <div class="record-count-pill"><span class="tiny-status"></span><span id="recordCount">Loading records</span></div>
+            </div>
+            <div class="table-card">
+              <div class="table-toolbar">
+                <label class="search-box">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+                  <input id="searchInput" type="search" placeholder="Search student ID or name..." autocomplete="off" />
+                </label>
+                <div class="table-filters">
+                  <label class="select-wrap">
+                    <span class="sr-only">Filter by performance</span>
+                    <select id="performanceFilter"><option value="">All performance</option></select>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                  </label>
+                  <label class="select-wrap">
+                    <span class="sr-only">Sort student records</span>
+                    <select id="sortSelect">
+                      <option value="marks-desc">Marks: highest first</option>
+                      <option value="marks-asc">Marks: lowest first</option>
+                      <option value="attendance-desc">Attendance: highest first</option>
+                      <option value="attendance-asc">Attendance: lowest first</option>
+                      <option value="study-desc">Study hours: highest first</option>
+                      <option value="study-asc">Study hours: lowest first</option>
+                    </select>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                  </label>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student ID</th>
+                      <th>Student Name</th>
+                      <th class="numeric-cell">Study Hours</th>
+                      <th class="numeric-cell">Phone Usage</th>
+                      <th class="numeric-cell">Sleep Hours</th>
+                      <th class="numeric-cell">Student Marks</th>
+                      <th class="numeric-cell">Attendance</th>
+                      <th>Performance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentTableBody">
+                    <tr><td class="table-message" colspan="8">Reading the CSV dataset...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-bottom">
+                <span id="tableSummary">Your complete dataset will appear here.</span>
+                <span class="table-note">Performance labels shown as provided in the CSV</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="content-section page-screen" id="analysis" data-page="analysis">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">THE NUMBERS, IN CONTEXT</div>
+                <h2>Performance analysis</h2>
+                <p>Mark-based categories and the relationship between daily habits and marks.</p>
+              </div>
+              <div class="chart-legend-note"><span class="legend-swatch wine"></span>Analysis from uploaded records</div>
+            </div>
+            <div class="chart-grid">
+              <article class="panel-card distribution-card">
+                <div class="panel-heading">
+                  <div><h3>Performance distribution</h3><p>Categories derived from marks</p></div>
+                  <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5v8h8A8 8 0 1 1 11 3.5Zm3 0a8 8 0 0 1 7 7h-7v-7Z"/></svg></span>
+                </div>
+                <div class="chart-wrap doughnut-wrap"><canvas id="distributionChart" aria-label="Performance distribution chart"></canvas></div>
+                <div class="chart-footnote">Excellent 85–100 · Good 70–84 · Average 50–69 · Poor below 50</div>
+              </article>
+              <article class="panel-card scatter-card">
+                <div class="panel-heading">
+                  <div><h3>Study hours &amp; marks</h3><p>Daily study time compared with student marks</p></div>
+                  <span class="correlation-pill" id="studyCorrelation">—</span>
+                </div>
+                <div class="chart-wrap"><canvas id="studyChart" aria-label="Study hours versus student marks scatter plot"></canvas></div>
+              </article>
+              <article class="panel-card scatter-card">
+                <div class="panel-heading">
+                  <div><h3>Phone usage &amp; marks</h3><p>Daily phone usage compared with student marks</p></div>
+                </div>
+                <div class="chart-wrap"><canvas id="phoneChart" aria-label="Phone usage versus student marks scatter plot"></canvas></div>
+              </article>
+              <article class="panel-card scatter-card">
+                <div class="panel-heading">
+                  <div><h3>Sleep hours &amp; marks</h3><p>Daily sleep compared with student marks</p></div>
+                </div>
+                <div class="chart-wrap"><canvas id="sleepChart" aria-label="Sleep hours versus student marks scatter plot"></canvas></div>
+              </article>
+              <article class="panel-card scatter-card">
+                <div class="panel-heading">
+                  <div><h3>Attendance &amp; marks</h3><p>Attendance percentage compared with student marks</p></div>
+                </div>
+                <div class="chart-wrap"><canvas id="attendanceChart" aria-label="Attendance versus student marks scatter plot"></canvas></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="content-section page-screen" id="insights" data-page="insights">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">READING THE PATTERNS</div>
+                <h2>Academic insights</h2>
+                <p>Observations calculated from the student records currently loaded.</p>
+              </div>
+            </div>
+            <div class="insights-grid" id="insightsGrid">
+              <article class="insight-card insight-feature">
+                <span class="insight-kicker">ACADEMIC STANDOUTS</span>
+                <h3>High academic performance</h3>
+                <div id="highPerformers" class="insight-content">Waiting for dataset...</div>
+              </article>
+              <article class="insight-card">
+                <span class="insight-kicker">ROOM TO GROW</span>
+                <h3>Students needing support</h3>
+                <div id="improvementStudents" class="insight-content">Waiting for dataset...</div>
+              </article>
+              <article class="insight-card">
+                <span class="insight-kicker">STUDY HABITS</span>
+                <h3>Study time &amp; results</h3>
+                <p id="studyInsight" class="insight-paragraph">Waiting for dataset...</p>
+              </article>
+              <article class="insight-card">
+                <span class="insight-kicker">DIGITAL BALANCE</span>
+                <h3>High phone usage</h3>
+                <div id="phoneInsight" class="insight-content">Waiting for dataset...</div>
+              </article>
+              <article class="insight-card">
+                <span class="insight-kicker">CONSISTENCY</span>
+                <h3>Attendance patterns</h3>
+                <p id="attendanceInsight" class="insight-paragraph">Waiting for dataset...</p>
+              </article>
+              <article class="insight-card">
+                <span class="insight-kicker">REST &amp; RECOVERY</span>
+                <h3>Sleep &amp; academic results</h3>
+                <div id="sleepInsight" class="sleep-groups">Waiting for dataset...</div>
+              </article>
+            </div>
+          </section>
+
+          <section class="content-section about-section page-screen" id="about" data-page="about">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">SOURCE &amp; DEFINITIONS</div>
+                <h2>About the dataset</h2>
+                <p>A transparent overview of the CSV and how this dashboard interprets it.</p>
+              </div>
+            </div>
+            <div class="about-grid">
+              <article class="panel-card about-source">
+                <span class="about-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6zM14 3.5v5h5M9 13h6m-6 3.5h6"/></svg></span>
+                <div class="eyebrow">ACTIVE SOURCE</div>
+                <h3 id="aboutFileName">student_performance_120_students.csv</h3>
+                <p id="aboutDatasetSummary">Loading dataset details...</p>
+                <div class="source-foot"><span class="status-pulse"></span><span id="aboutLoadStatus">Waiting for CSV</span></div>
+              </article>
+              <article class="panel-card field-card">
+                <div class="panel-heading"><div><h3>Field guide</h3><p>Columns included in the original CSV</p></div></div>
+                <div class="field-list">
+                  <div><strong>Student_ID</strong><span>Unique student identifier</span></div>
+                  <div><strong>Student_Name</strong><span>Student's name</span></div>
+                  <div><strong>Study_Hours</strong><span>Daily hours spent studying</span></div>
+                  <div><strong>Phone_Usage</strong><span>Daily phone usage in hours</span></div>
+                  <div><strong>Sleep_Hours</strong><span>Daily hours of sleep</span></div>
+                  <div><strong>Student_Marks</strong><span>Marks out of 100</span></div>
+                  <div><strong>Attendance</strong><span>Attendance percentage</span></div>
+                  <div><strong>Performance</strong><span>Category recorded in the source</span></div>
+                </div>
+              </article>
+              <article class="panel-card method-card">
+                <div class="panel-heading"><div><h3>Mark-based categories</h3><p>Used in the distribution chart and academic insights</p></div></div>
+                <div class="category-guide">
+                  <div><span class="performance-badge excellent">Excellent</span><strong>85–100</strong></div>
+                  <div><span class="performance-badge good">Good</span><strong>70–84</strong></div>
+                  <div><span class="performance-badge average">Average</span><strong>50–69</strong></div>
+                  <div><span class="performance-badge poor">Poor</span><strong>Below 50</strong></div>
+                </div>
+                <p class="method-note">The records table preserves the CSV's original Performance values. Mark-based categories are calculated separately from Student_Marks.</p>
+              </article>
+            </div>
+          </section>
+
+          <footer class="page-footer page-screen page-visible" data-page="dashboard">
+            <span>STUDENT PERFORMANCE ANALYSIS SYSTEM</span>
+            <span>Insights are calculated directly from the loaded CSV.</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
